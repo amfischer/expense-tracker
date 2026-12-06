@@ -2,6 +2,7 @@
     "agents": [
         "claude_code"
     ],
+    "cloud": true,
     "guidelines": true,
     "mcp": true,
     "nightwatch_mcp": false,
@@ -11,9 +12,11 @@
     ],
     "sail": false,
     "skills": [
+        "infer-conventions",
+        "deploying-to-cloud",
         "laravel-best-practices",
+        "testing-best-practices",
         "scout-development",
-        "pest-testing",
         "inertia-vue-development",
         "tailwindcss-development",
         "debug-using-debugbar",
