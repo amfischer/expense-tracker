@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\Expense;
+use App\Models\Receipt;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\assertDatabaseCount;
+use function Pest\Laravel\assertModelExists;
 use function Pest\Laravel\delete;
 use function Pest\Laravel\get;
 use function Pest\Laravel\patch;
@@ -165,4 +167,64 @@ test('edit page returns all receipts', function () {
             ->component('Expenses/Edit')
             ->has('expense.receipts', 2)
         );
+});
+
+test('users can view a receipt', function () {
+    post(route('expenses.receipts.store', $this->expense->id), [
+        'receipt_upload' => UploadedFile::fake()->image('receipt.jpg')->size(200),
+    ]);
+
+    $receipt = $this->expense->receipts()->first();
+
+    get(route('expenses.receipts.show', [$this->expense->id, $receipt->id]))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/jpeg');
+});
+
+test("viewing another user's receipt through your own expense returns 404", function () {
+    $otherReceipt = Receipt::factory()->create();
+
+    get(route('expenses.receipts.show', [$this->expense->id, $otherReceipt->id]))
+        ->assertNotFound();
+});
+
+test("deleting another user's receipt through your own expense returns 404 and keeps it", function () {
+    $otherReceipt = Receipt::factory()->create();
+    Storage::disk('receipts')->put($otherReceipt->filenameWithPath(), 'receipt');
+
+    delete(route('expenses.receipts.delete', [$this->expense->id, $otherReceipt->id]), ['password' => 'password'])
+        ->assertNotFound();
+
+    assertModelExists($otherReceipt);
+    Storage::disk('receipts')->assertExists($otherReceipt->filenameWithPath());
+});
+
+test("viewing a receipt on another user's expense returns 404", function () {
+    $otherReceipt = Receipt::factory()->create();
+    Storage::disk('receipts')->put($otherReceipt->filenameWithPath(), 'receipt');
+
+    get(route('expenses.receipts.show', [$otherReceipt->expense_id, $otherReceipt->id]))
+        ->assertNotFound();
+});
+
+test("uploading a receipt to another user's expense returns 403", function () {
+    $otherExpense = Expense::factory()->create();
+
+    post(route('expenses.receipts.store', $otherExpense->id), [
+        'receipt_upload' => UploadedFile::fake()->image('receipt.jpg')->size(200),
+    ])->assertForbidden();
+
+    assertDatabaseCount('receipts', 0);
+    Storage::disk('receipts')->assertDirectoryEmpty('/');
+});
+
+test("deleting a receipt on another user's expense returns 403 and keeps it", function () {
+    $otherReceipt = Receipt::factory()->create();
+    Storage::disk('receipts')->put($otherReceipt->filenameWithPath(), 'receipt');
+
+    delete(route('expenses.receipts.delete', [$otherReceipt->expense_id, $otherReceipt->id]), ['password' => 'password'])
+        ->assertForbidden();
+
+    assertModelExists($otherReceipt);
+    Storage::disk('receipts')->assertExists($otherReceipt->filenameWithPath());
 });

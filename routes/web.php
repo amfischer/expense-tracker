@@ -50,9 +50,11 @@ Route::middleware(['auth', 'verified', 'can:access-application'])->group(functio
     Route::patch('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
     Route::delete('/expenses/{expense}', [ExpenseController::class, 'delete'])->name('expenses.delete');
 
-    Route::post('/expenses/{expense}/receipts', [ExpenseReceiptController::class, 'store'])->name('expenses.receipts.store');
-    Route::get('/expenses/{expense}/receipts/{receipt}', [ExpenseReceiptController::class, 'show'])->name('expenses.receipts.show');
-    Route::delete('/expenses/{expense}/receipts/{receipt}', [ExpenseReceiptController::class, 'destroy'])->name('expenses.receipts.delete');
+    Route::scopeBindings()->group(function () {
+        Route::post('/expenses/{expense}/receipts', [ExpenseReceiptController::class, 'store'])->name('expenses.receipts.store');
+        Route::get('/expenses/{expense}/receipts/{receipt}', [ExpenseReceiptController::class, 'show'])->name('expenses.receipts.show');
+        Route::delete('/expenses/{expense}/receipts/{receipt}', [ExpenseReceiptController::class, 'destroy'])->name('expenses.receipts.delete');
+    });
 
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
