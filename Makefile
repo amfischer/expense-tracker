@@ -8,6 +8,10 @@ down:
 build:
 	docker-compose build
 
+# pull fresh base images and rebuild php-fpm without cache (picks up OS/security patches)
+rebuild:
+	docker-compose build --pull --no-cache php-fpm
+
 # php-fpm container
 c ?= list
 composer:
