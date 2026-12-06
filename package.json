@@ -39,5 +39,9 @@
         "tailwindcss": "^4.1.18",
         "vue": "^3.4.0",
         "vue-chartjs": "^5.3.1"
+    },
+    "allowScripts": {
+        "esbuild": true,
+        "vue-demi": true
     }
 }

@@ -52,10 +52,13 @@ test-all:
 # nodejs container
 n ?= help
 npm:
-	docker-compose exec node sh -c "npm ${n}"
+	docker-compose exec -u $$(id -u):$$(id -g) node sh -c "npm ${n}"
+
+node:
+	docker-compose exec -it -u $$(id -u):$$(id -g) node sh
 
 vite:
-	docker-compose exec -it node sh -c "npm run dev"
+	docker-compose exec -it -u $$(id -u):$$(id -g) node sh -c "npm run dev"
 
 # redis container
 redis:
